@@ -38,7 +38,7 @@ def run_player_pipeline(region: str, game_name: str, tag_line: str, max_matches:
             continue
 
         # Respect Riot's short-term rate limit
-        time.sleep(1.1)
+        #time.sleep(1.1)
 
         # Optional: pause after 90 matches to avoid hitting 100/2min cap
        # if (i + 1) % 90 == 0:
