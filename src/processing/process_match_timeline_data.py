@@ -1,4 +1,4 @@
-def process_match_timeline(timeline_data: dict, match_metadata: dict, target_puuid: str):
+def process_match_timeline(timeline_data: dict, target_puuid: str):
     """
     Extracts timeline-based metrics and spatial tracking for a specific player from a match timeline.
 
@@ -15,12 +15,13 @@ def process_match_timeline(timeline_data: dict, match_metadata: dict, target_puu
         events.extend(frame.get("events", []))
 
     # Map puuid to participantId
-    puuid_to_pid = {entry["puuid"]: entry["participantId"] for entry in match_metadata.get("participants", [])}
+    puuid_to_pid = {entry["puuid"]: entry["participantId"] for entry in timeline_data.get("info", {}).get("participants", [])}
     pid = puuid_to_pid.get(target_puuid)
     if pid is None:
         return {}, [], []
 
-    metrics = {"matchId": match_metadata.get("matchId", "Unknown"), "puuid": target_puuid}
+    metrics = {"matchId": timeline_data.get("metadata", {}).get("matchId", "Unknown"), "puuid": target_puuid}
+
 
     # Dynamically compute valid timepoints (every 5 mins up to game end)
     max_minute = len(frames) - 1
@@ -135,7 +136,7 @@ def process_match_timeline(timeline_data: dict, match_metadata: dict, target_puu
         pos = pdata.get("position")
         if pos:
             positions.append({
-                "matchId": match_metadata.get("matchId", "Unknown"),
+                "matchId": timeline_data.get("metadata", {}).get("matchId", "Unknown"),
                 "puuid": target_puuid,
                 "minute": minute,
                 "x": pos.get("x"),
@@ -154,7 +155,7 @@ def process_match_timeline(timeline_data: dict, match_metadata: dict, target_puu
                 pos = pdata.get("position", {})
                 if pos:  # Make sure position exists
                     wards.append({
-                        "matchId": match_metadata.get("matchId", "Unknown"),
+                        "matchId": timeline_data.get("metadata", {}).get("matchId", "Unknown"),
                         "puuid": target_puuid,
                         "timestamp": ts,
                         "minute": minute,
