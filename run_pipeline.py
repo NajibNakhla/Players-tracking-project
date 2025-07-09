@@ -27,4 +27,4 @@ def run_full_pipeline(region: str, game_name: str, tag_line: str, max_matches: i
     print("\n All pipelines completed successfully.")
 
 
-run_full_pipeline("europe", "Nakla", "EUW", max_matches=1000, save=True)
+run_full_pipeline("europe", "Nakla", "EUW", max_matches=660, save=True)

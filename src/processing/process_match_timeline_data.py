@@ -27,6 +27,10 @@ def process_match_timeline(timeline_data: dict, target_puuid: str):
     max_minute = len(frames) - 1
     timepoints = [t for t in range(5, max_minute + 1, 5)]
     timestamp_limits = {t: t * 60000 for t in timepoints}
+    metrics["matchDurationMin"] = max_minute                # Rounded down minute duration
+    metrics["matchDurationMs"] = frames[-1].get("timestamp")  # Precise ms duration
+    metrics["matchDurationExactMin"] = round(frames[-1].get("timestamp", 0) / 60000, 2)
+
 
     # Snapshot metrics per timepoint
     for t in timepoints:
@@ -82,13 +86,17 @@ def process_match_timeline(timeline_data: dict, target_puuid: str):
                     counters[t]["controlWardsBought"] += 1
 
             # Objectives
+            # Plate destruction event
+            if event["type"] == "TURRET_PLATE_DESTROYED":
+                if event.get("killerId") == pid:
+                    counters[t]["plates"] += 1
+
+            # Full tower destruction
             if event["type"] == "BUILDING_KILL":
-                if event.get("killerId") == pid or pid in event.get("assistingParticipantIds", []):
-                    if event.get("buildingType") == "TOWER_BUILDING":
-                        if event.get("laneType") != "BASE":
-                            counters[t]["plates"] += 1
-                        else:
-                            counters[t]["turrets"] += 1
+                if event.get("buildingType") == "TOWER_BUILDING":
+                    if event.get("killerId") == pid or pid in event.get("assistingParticipantIds", []):
+                        counters[t]["turrets"] += 1
+
 
             if event["type"] == "ELITE_MONSTER_KILL":
                 if event.get("killerId") == pid or pid in event.get("assistingParticipantIds", []):
